@@ -538,7 +538,8 @@ def draw_datelines(image: Image.Image, y: int) -> None:
         x = left_x if column == 0 else right_x
         current_y = line_y + row * line_gap
         draw.rectangle((x, current_y + 3, x + 4, current_y + 7), fill=status_color(story["status"]))
-        text = f"{story['number']} {story['region']} — {story['headline']}. ({story['source']})"
+        display_region = "AMERICAS" if story["number"] == 18 else story["region"]
+        text = f"{story['number']} {display_region} — {story['headline']}. ({story['source']})"
         fit_text(image, (x + 7, current_y), text, font(SANS_CONDENSED, 7), INK, list_width - 8)
     draw.text((599, y + 5), "NUMBERED DATELINES", font=font(SANS_CONDENSED_BOLD, 8), fill=GOLD)
     draw_world_map(image, (599, y + 25, 1008, y + 105))
@@ -577,8 +578,12 @@ def render() -> Path:
     draw.rounded_rectangle((MARGIN, 99, WIDTH - MARGIN, 128), radius=3, fill=BURGUNDY)
     centered(draw, (MARGIN, 99, WIDTH - MARGIN, 128), "SUNDAY, 29 NOVEMBER 2026 — 44 STORIES · 10 REGIONS · ONE PAGE", font(SANS_CONDENSED_BOLD, 12), PAPER)
 
-    region_items = [(region, EXPECTED_REGIONS[region]) for region in REGION_ORDER]
-    field_items = [(field, EXPECTED_FIELDS[field]) for field in FIELD_ORDER]
+    region_counts = Counter(story["region"] for story in STORIES)
+    field_counts = Counter(story["field"] for story in STORIES)
+    assert sum(region_counts.values()) == 44
+    assert sum(field_counts.values()) == 44
+    region_items = [(region, region_counts[region]) for region in REGION_ORDER]
+    field_items = [(field, field_counts[field]) for field in FIELD_ORDER]
     draw_chip_bar(image, 134, region_items, ["#e4d1c2", "#d7e0e4", "#e8ddb7", "#d8dfd0"], 8)
     draw_chip_bar(image, 156, field_items, ["#eadcc8", "#dbe3e3", "#e8d4d0", "#e5e0c6"], 7)
     draw_numbers_strip(image, 182)
